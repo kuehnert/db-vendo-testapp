@@ -24,8 +24,9 @@
         <h1>Ergebnisse für deine Reise</h1>
         <h3>Analysierte Verbindung</h3>
         <p>
-            Von <b><%= details.originName %></b> nach <b><%= details.destinationName %></b> am <b><%= new Date(details.date).toLocaleDateString('de-DE') %></b><br>
-            Gefiltert nach Zug: <b><%= details.targetTrain %></b>
+            <!-- KORREKTUR: Zeiten im Kopf anzeigen -->
+            Von <b><%= details.originName %></b> (Abfahrt <%= details.departureTime %> Uhr) nach <b><%= details.destinationName %></b> (Ankunft <%= details.arrivalTime %> Uhr)<br>
+            am <b><%= new Date(details.date.split('.').reverse().join('-')).toLocaleDateString('de-DE') %></b> mit den Zügen: <b><%= details.targetTrains.join(', ') %></b>
         </p>
         <h3>Direktverbindung:
             <span class="<%= typeof directPrice !== 'number' ? 'error' : '' %>">
@@ -40,6 +41,7 @@
             <tr>
                 <th>Zwischenstopp</th>
                 <th>Teilstrecke</th>
+                <th>Zug</th> <!-- NEUE SPALTE -->
                 <th class="price">Preis</th>
                 <th class="price">Gesamt</th>
                 <th class="price">Ersparnis</th>
@@ -50,6 +52,7 @@
                 <tr>
                     <td rowspan="2" style="vertical-align: middle;"><b><%= combo.stopName %></b></td>
                     <td><%= combo.part1Str %></td>
+                    <td><%= combo.trainName1 %></td> <!-- NEU -->
                     <td class="price <%= typeof combo.price1 !== 'number' ? 'error' : '' %>"><%= typeof combo.price1 === 'number' ? `${combo.price1.toFixed(2)} €` : combo.price1 %></td>
                     <td rowspan="2" style="vertical-align: middle;" class="price">
                         <b><%= combo.total !== 'N/A' ? `${combo.total} €` : 'N/A' %></b>
@@ -66,6 +69,7 @@
                 </tr>
                 <tr>
                     <td><%= combo.part2Str %></td>
+                    <td><%= combo.trainName2 %></td> <!-- NEU -->
                     <td class="price <%= typeof combo.price2 !== 'number' ? 'error' : '' %>"><%= typeof combo.price2 === 'number' ? `${combo.price2.toFixed(2)} €` : combo.price2 %></td>
                 </tr>
             <% }) %>
