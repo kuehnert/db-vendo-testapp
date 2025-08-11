@@ -1,0 +1,77 @@
+<!-- views/results.ejs -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Ergebnisse der Preis-Stückelung</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; margin: 2em; background-color: #f4f4f4; color: #333; }
+        h1, h2, h3 { color: #d90429; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #2b2d42; color: white; }
+        tr:nth-child(even) { background-color: #edf2f4; }
+        .info-box { background-color: #fff; padding: 20px; border-radius: 8px; margin-bottom: 2em; }
+        .price { text-align: right; }
+        .saving-pos { color: green; font-weight: bold; }
+        .saving-neg { color: red; }
+        .error { color: #d90429; }
+        a { color: #2b2d42; }
+    </style>
+</head>
+<body>
+    <div class="info-box">
+        <h1>Ergebnisse für deine Reise</h1>
+        <h3>Analysierte Verbindung</h3>
+        <p>
+            Von <b><%= details.originName %></b> nach <b><%= details.destinationName %></b> am <b><%= new Date(details.date).toLocaleDateString('de-DE') %></b><br>
+            Gefiltert nach Zug: <b><%= details.targetTrain %></b>
+        </p>
+        <h3>Direktverbindung:
+            <span class="<%= typeof directPrice !== 'number' ? 'error' : '' %>">
+                <%= typeof directPrice === 'number' ? `${directPrice.toFixed(2)} €` : directPrice %>
+            </span>
+        </h3>
+    </div>
+
+    <h2>Preis-Kombinationen mit einem Zwischenstopp</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Zwischenstopp</th>
+                <th>Teilstrecke</th>
+                <th class="price">Preis</th>
+                <th class="price">Gesamt</th>
+                <th class="price">Ersparnis</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% combinations.forEach(combo => { %>
+                <tr>
+                    <td rowspan="2" style="vertical-align: middle;"><b><%= combo.stopName %></b></td>
+                    <td><%= combo.part1Str %></td>
+                    <td class="price <%= typeof combo.price1 !== 'number' ? 'error' : '' %>"><%= typeof combo.price1 === 'number' ? `${combo.price1.toFixed(2)} €` : combo.price1 %></td>
+                    <td rowspan="2" style="vertical-align: middle;" class="price">
+                        <b><%= combo.total !== 'N/A' ? `${combo.total} €` : 'N/A' %></b>
+                    </td>
+                    <td rowspan="2" style="vertical-align: middle;" class="price">
+                         <% if (combo.saving !== 'N/A') { %>
+                            <span class="<%= parseFloat(combo.saving) > 0 ? 'saving-pos' : 'saving-neg' %>">
+                                <%= `${combo.saving} €` %>
+                            </span>
+                        <% } else { %>
+                            N/A
+                        <% } %>
+                    </td>
+                </tr>
+                <tr>
+                    <td><%= combo.part2Str %></td>
+                    <td class="price <%= typeof combo.price2 !== 'number' ? 'error' : '' %>"><%= typeof combo.price2 === 'number' ? `${combo.price2.toFixed(2)} €` : combo.price2 %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <br>
+    <a href="/">Neue Suche</a>
+</body>
+</html>
